@@ -1,0 +1,32 @@
+services:
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - triage_net
+
+  agent:
+    build: .
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      REDIS_HOST: redis
+    volumes:
+      - ./logs:/data/logs:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - triage_net
+
+networks:
+  triage_net:
+    driver: bridge
+
+volumes:
+  redis_data:
